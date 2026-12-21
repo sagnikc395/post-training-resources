@@ -6,6 +6,8 @@
 
 A curated resource list for learning model post-training and building useful applications.
 
+**Following a plan?** [ROADMAP.md](ROADMAP.md) turns this list into a phased curriculum with projects, checkpoints, and an alignment and safety track. This README is the reference library it draws from.
+
 The reading path begins with training infrastructure and continual pretraining for domain knowledge, then moves through imitation learning, preference optimization, on-policy distillation, RL, and agentic RL. Read **Start here** first, then follow the numbered sections. Within each topic, resources progress from introductory explanations and guided examples to specialized methods and larger systems. The order follows prerequisites and increasing difficulty.
 
 The core list favors foundational work, peer-reviewed research, official documentation, and reproducible training recipes. Recent preprints are included only when they provide a useful method or open recipe.
