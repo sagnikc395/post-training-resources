@@ -2,11 +2,15 @@
   <img src="assets/cover.png" alt="Post-Training Resources" width="100%">
 </p>
 
+<p align="center">
+  <img src="assets/cover.png" alt="Post-Training Resources" width="100%">
+</p>
+
 # Post-Training Resources
 
 A curated resource list for learning model post-training and building useful applications.
 
-The reading path begins with training infrastructure and continual pretraining for domain knowledge, then moves through imitation learning, preference optimization, on-policy distillation, RL, agentic RL, and multimodal RL. Read **Start here** first, then follow the numbered sections. Within each topic, resources progress from introductory explanations and guided examples to specialized methods and larger systems. The order follows prerequisites and increasing difficulty.
+The reading path begins with training infrastructure and continual pretraining for domain knowledge, then moves through imitation learning, preference optimization, on-policy distillation, RL, and agentic RL. Read **Start here** first, then follow the numbered sections. Within each topic, resources progress from introductory explanations and guided examples to specialized methods and larger systems. The order follows prerequisites and increasing difficulty.
 
 The core list favors foundational work, peer-reviewed research, official documentation, and reproducible training recipes. Recent preprints are included only when they provide a useful method or open recipe.
 
@@ -45,15 +49,11 @@ What each method is for:
   - [Code and software engineering](#code-and-software-engineering)
   - [Computer use](#computer-use)
   - [Business workflows](#business-workflows)
-- [8. Multimodal RL](#8-multimodal-rl)
-  - [Vision-language models](#vision-language-models)
-  - [Speech and audio](#speech-and-audio)
-  - [Image and video generation](#image-and-video-generation)
 - [Evaluation and alignment](#evaluation-and-alignment)
   - [Benchmarks and evaluation](#benchmarks-and-evaluation)
+  - [Evaluation methodology](#evaluation-methodology)
+  - [Reward hacking](#reward-hacking)
   - [Safety and instruction hierarchy](#safety-and-instruction-hierarchy)
-- [Frontier](#frontier)
-  - [Model reports and training accounts](#model-reports-and-training-accounts)
 - [Source policy](#source-policy)
 
 ## Start here: the minimum mental model
@@ -70,7 +70,11 @@ Assumes basic Python, PyTorch, and an understanding of next-token prediction. Re
 8. [RLVR](#rlvr-algorithms-and-training) - Start with math reasoning and GRPO.
 9. [Agentic RL](#7-agentic-rl) - Move to tools and multi-step tasks.
 
-Complete one small SFT run and an evaluation before moving on. Continue through imitation learning, preference optimization, on-policy distillation, and RL before agentic or multimodal RL. Return to distributed training and rollout infrastructure when implementing larger experiments; model reports are advanced reference reading.
+Companion text for steps 4 to 8:
+
+- [Reinforcement Learning from Human Feedback](https://rlhfbook.com) ([arXiv:2504.12501](https://arxiv.org/abs/2504.12501)) - Nathan Lambert's book; a single reference that connects SFT, reward modeling, preference objectives, and RL.
+
+Complete one small SFT run and an evaluation before moving on. Continue through imitation learning, preference optimization, on-policy distillation, and RL before agentic RL. Return to distributed training and rollout infrastructure when implementing larger experiments.
 
 ## 1. Training infrastructure
 
@@ -164,6 +168,7 @@ Start with the RLHF pipeline and human comparisons. Continue to reward modeling,
 - [Deep reinforcement learning from human preferences](https://arxiv.org/abs/1706.03741)
 - [RLAIF vs. RLHF: Scaling Reinforcement Learning from Human Feedback with AI Feedback](https://arxiv.org/abs/2309.00267)
 - [Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760)
+- [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050) - Process reward models: supervising each reasoning step rather than only the final answer, compared with outcome supervision on MATH.
 
 ### Preference objectives
 
@@ -195,12 +200,13 @@ Follow the policy-gradient foundation through RLHF algorithms, then compare the 
 - [The N Implementation Details of RLHF with PPO](https://huggingface.co/blog/the_n_implementation_details_of_rlhf_with_ppo) - Reproduce the original OpenAI RLHF training setup and inspect the implementation choices behind PPO fine-tuning.
 - [Putting RL back in RLHF: RLOO](https://huggingface.co/blog/putting_rl_back_in_rlhf_with_rloo) - CohereForAI researchers explain leave-one-out baselines, compare RLOO with PPO, and walk through the TRL trainer.
 - [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/abs/2402.03300) - Introduces GRPO and applies it to verifiable mathematical reasoning.
+- [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948) - R1-Zero (pure RL from a base model with rule-based rewards) and the multi-stage R1 pipeline; the reference point for current RLVR work.
+- [Understanding R1-Zero-Like Training: A Critical Perspective](https://arxiv.org/abs/2503.20783) - Dr. GRPO: shows how GRPO's length and standard-deviation normalization bias response length and difficulty weighting, and proposes an unbiased fix.
 - [GRPO in Open Instruct](https://allenai.github.io/open-instruct/algorithms/grpo/) - AI2's algorithm guide connects the GRPO objective to practical variants, configuration, and runnable training recipes.
 - [DAPO: An Open-Source LLM Reinforcement Learning System at Scale](https://dapo-sia.github.io/) - The authors' project page explains DAPO's sampling, clipping, token-level loss, and reward-shaping choices alongside code and data.
 - [GSPO: Towards Scalable Reinforcement Learning for Language Models](https://qwenlm.github.io/blog/gspo/) - The Qwen team explains sequence-level importance ratios and why GSPO can stabilize RL training for MoE models.
 - [MiniMax-M1 and CISPO](https://www.minimax.io/news/minimaxm1) - MiniMax's model report introduces CISPO's clipped importance weights and describes its use in long reasoning training.
 - [GSM8K post-training worklog](https://heyyanshuman.com/posts/posttraining_gsm8k_worklog/) - A hands-on walkthrough of post-training a model for math reasoning.
-- See the [AWS GRPO + TRL tool-calling walkthrough](#business-workflows) for a runnable applied recipe.
 
 ### RL environments and harnesses
 
@@ -217,6 +223,9 @@ Start with tasks, observations, actions, state, rewards, and termination conditi
 Read after a small GRPO experiment. Start with generation fundamentals and the async framework survey, then study weight synchronization and individual system designs.
 
 - [How To Scale Your Model: transformer inference](https://jax-ml.github.io/scaling-book/inference/) - KV caches, batching, and generation throughput underpin efficient RL rollouts.
+- [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180) ([code](https://github.com/vllm-project/vllm)) - vLLM: paged KV-cache management and continuous batching; the rollout engine behind most open RL stacks, where generation is usually the bottleneck.
+- [HybridFlow: A Flexible and Efficient RLHF Framework](https://arxiv.org/abs/2409.19256) ([code](https://github.com/volcengine/verl)) - verl: hybrid controller design for placing actor, critic, reward, and rollout workers; widely used for GRPO and PPO at scale.
+- [OpenRLHF: An Easy-to-use, Scalable and High-performance RLHF Framework](https://arxiv.org/abs/2405.11143) ([code](https://github.com/OpenRLHF/OpenRLHF)) - Ray plus vLLM based framework for PPO, GRPO, and related algorithms.
 - [Keep the Tokens Flowing: Lessons from 16 Open-Source RL Libraries](https://huggingface.co/blog/async-rl-training-landscape) - Survey async RL architectures through rollout buffers, policy staleness, weight synchronization, partial rollouts, and distributed backends.
 - [Async RL in Pure JAX](https://divyamakkar0.github.io/scaling-async-rl.html) - An engineering worklog on scaling an asynchronous RL stack, including inference, RDMA weight transfer, memory optimization, and sharding.
 - [Shipping a Trillion Parameters With a Hub Bucket: Delta Weight Sync in TRL](https://huggingface.co/blog/delta-weight-sync) - A worked design for sending sparse weight changes through shared storage from the trainer to vLLM rollout servers.
@@ -264,33 +273,6 @@ A few applied cases for tool use and domain tasks. Pair each recipe with a held-
 - [FinQA agent training with rLLM](https://docs.rllm-project.com/cookbooks/finqa) - A financial question-answering workflow; evaluate calculation accuracy and evidence use.
 - [Improving Multi-Turn Tool Use with Reinforcement Learning](https://www.bespokelabs.ai/blog/improving-multi-turn-tool-use-with-reinforcement-learning) - A practitioner account of training multi-turn API workflows; evaluate task completion and recovery from tool failures.
 
-## 8. Multimodal RL
-
-Papers that train vision, audio, or visual-generation models with reinforcement learning, with the reward and policy update made explicit.
-
-### Vision-language models
-
-Start with verifiable rewards for visual tasks, then compare general visual RL with perception-only training.
-
-- [Visual-RFT: Visual Reinforcement Fine-Tuning](https://arxiv.org/abs/2503.01785) - ICCV 2025 paper applying GRPO with task-specific verifiable rewards, including IoU for object detection.
-- [VLM-R1: A Stable and Generalizable R1-style Large Vision-Language Model](https://arxiv.org/abs/2504.07615) ([code](https://github.com/om-ai-lab/VLM-R1)) - Studies RL for visual understanding, including out-of-domain transfer, reward hacking, and training scale.
-- [Stop Thinking, Start Looking: Efficient Post-Training for Multimodal Document Question Answering via Reasoning-Free Alignment](https://arxiv.org/abs/2607.14682) - ICML 2026 EMM-QA workshop paper comparing GRPO with and without reasoning traces for document question answering.
-
-### Speech and audio
-
-Study reasoning RL for audio understanding, then preference-based training for conversational quality.
-
-- [Step-Audio 2 Technical Report](https://arxiv.org/abs/2507.16632) - A concrete audio RL recipe: two PPO stages move from a binary reasoning-length reward to learned preference scoring, followed by GRPO for audio perception.
-- [Step-Audio-R1.5 Technical Report](https://arxiv.org/abs/2604.25719) - Shows how RLHF can address the limits of correctness-only audio rewards. It uses a rubric-conditioned reward model for explicit criteria and pairwise preferences for multi-turn conversational quality, optimized with a PPO-style objective.
-
-### Image and video generation
-
-Start with the policy-gradient formulation for diffusion, then compare KL-regularized and group-relative updates for image and video generation.
-
-- [Training Diffusion Models with Reinforcement Learning](https://arxiv.org/abs/2305.13301) - Introduces DDPO by treating denoising as a multi-step decision process and optimizing downstream rewards with policy gradients.
-- [DPOK: Reinforcement Learning for Fine-tuning Text-to-Image Diffusion Models](https://arxiv.org/abs/2305.16381) - NeurIPS 2023 paper combining online policy optimization with KL regularization for reward-model-guided image generation.
-- [DanceGRPO: Unleashing GRPO on Visual Generation](https://arxiv.org/abs/2505.07818) ([code](https://github.com/XueZeyue/DanceGRPO)) - Extends GRPO to diffusion and rectified-flow models for text-to-image, text-to-video, and image-to-video generation.
-
 ## Evaluation and alignment
 
 Evaluate training on held-out tasks before comparing specialized benchmarks or safety studies.
@@ -313,37 +295,27 @@ Use a small set of established benchmarks that cover tool use, software, web, co
 - [SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770)
 - [OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments](https://arxiv.org/abs/2404.07972)
 
+### Evaluation methodology
+
+Benchmark numbers are only useful if the comparison is sound. Check for contamination, judge bias, and run-to-run variance before claiming an improvement.
+
+- [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685) - Position, verbosity, and self-enhancement biases in LLM judges, and how well judges agree with human preferences.
+- [Proving Test Set Contamination in Black Box Language Models](https://arxiv.org/abs/2310.17623) - A statistical test for whether a benchmark leaked into pretraining data, using only model log-probabilities.
+- [Quantifying Variance in Evaluation Benchmarks](https://arxiv.org/abs/2406.10229) - Measures seed-to-seed variance on common benchmarks; use it to decide how many seeds and examples a claimed gain needs.
+
+### Reward hacking
+
+Policies optimize the reward you wrote, not the one you meant. Read alongside [Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760).
+
+- [Concrete Problems in AI Safety](https://arxiv.org/abs/1606.06565) - The original framing of reward hacking alongside related failure modes such as negative side effects.
+- [Defining and Characterizing Reward Hacking](https://arxiv.org/abs/2209.13085) - A formal definition of when a proxy reward is hackable, and why unhackable proxies are rare (NeurIPS 2022).
+
 ### Safety and instruction hierarchy
 
 Start with concrete behavior and instruction-priority examples. Then read the training objectives and progressively more involved attack, defense, and reward-hacking studies.
 
 - [Constitutional AI: Harmlessness from AI Feedback](https://arxiv.org/abs/2212.08073)
 - [AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents](https://arxiv.org/abs/2406.13352)
-
-## Frontier
-
-Original model reports and development accounts. Disclosure varies across sources; use the core sections for algorithm and implementation references.
-
-### Model reports and training accounts
-
-Optional advanced reading. These reports disclose training choices that complement the method and recipe sections above.
-
-- [Tülu 3: The next era in open post-training - Ai2](https://allenai.org/blog/tulu-3-technical) - An open post-training pipeline covering supervised fine-tuning, preference data, and RL.
-- [Rufus-Air: An Open LLM Post-Training Recipe](https://arxiv.org/abs/2609.29421) - A reproducible eight-stage pipeline covering SFT, reasoning and coding RL, agent training, search, and RLHF, with data, rewards, infrastructure, and stagewise results.
-- [QwQ-32B: Embracing the Power of Reinforcement Learning](https://qwenlm.github.io/blog/qwq-32b/) - A first-party reasoning-model training account.
-- [Qwen2.5-Math Technical Report: Toward Mathematical Expert Model via Self-Improvement](https://arxiv.org/abs/2409.12122) - Math-focused supervised fine-tuning and reinforcement learning.
-- [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) - A detailed large-model report with post-training and evaluation sections.
-- [DeepSeek-V3 Technical Report](https://arxiv.org/abs/2412.19437) - Large-scale training and post-training details for an open model.
-- [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/abs/2606.19348) - Covers domain-specialist SFT and GRPO, a generative reward model, and on-policy distillation to combine specialists, alongside RL infrastructure for million-token rollouts and agent sandboxes.
-- [Kimi k1.5: Scaling Reinforcement Learning with LLMs](https://arxiv.org/abs/2501.12599) - A first-party report on scaling long-CoT RL.
-- [Seed1.5-Thinking: Advancing Superb Reasoning Models with Reinforcement Learning](https://arxiv.org/abs/2504.13914) - A reasoning model report with RL training details.
-- [MiMo: Unlocking the Reasoning Potential of Language Model, From Pretraining to Posttraining](https://arxiv.org/abs/2505.07608) - A first-party account of a complete reasoning post-training pipeline.
-- [MiMo-V2.6: Scaling Reinforcement Learning for Self-Improvement](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/blob/main/MiMo_V2_6_technical_report.pdf) - A detailed account of scaling agentic RL across asynchronous training, multi-task environments and harnesses, and groupwise trajectory grading, with open training resources.
-- [Phi-4-reasoning Technical Report](https://arxiv.org/abs/2504.21318) - Data and training details for reasoning models.
-- [MiniMax M2.1: Post-Training Experience and Insights for Agent Models](https://www.minimax.io/news/post-training-experience-and-insights-for-agent-models) - First-party lessons from agent-model post-training.
-- [Tongyi DeepResearch Technical Report](https://arxiv.org/abs/2510.24701) - An applied deep-research training and evaluation account.
-- [LongCat-Flash-Thinking-2601 training report](https://tech.meituan.com/2026/02/02/LongCat-Flash-Thinking-2601-techreport.html) - First-party training report for a reasoning model.
-- [GLM-4.5: Agentic, Reasoning, and Coding Foundation Models](https://arxiv.org/abs/2508.06471) - A model report spanning reasoning, coding, and agentic post-training.
 
 ## Source policy
 
