@@ -2,10 +2,6 @@
   <img src="assets/cover.png" alt="Post-Training Resources" width="100%">
 </p>
 
-<p align="center">
-  <img src="assets/cover.png" alt="Post-Training Resources" width="100%">
-</p>
-
 # Post-Training Resources
 
 A curated resource list for learning model post-training and building useful applications.
